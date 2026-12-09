@@ -2178,12 +2178,24 @@
     var g=new FormData();
     g.append('entry.396550169',name);g.append('entry.1526761523',rsvp);
     g.append('entry.1848393382',email);g.append('entry.550296234',flight);
-    var p1=fetch('https://docs.google.com/forms/d/e/1FAIpQLSePrk3hh2636iY-YP95ISKxd6RE8EeSvw6nWnMw9Cby6kyFgw/formResponse',{method:'POST',mode:'no-cors',body:g}).catch(function(){});
-    var p2=fetch('https://formsubmit.co/ajax/chadp23@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:name,rsvp:rsvp,email:email,flight:flight,_subject:'51 Cartagena RSVP'})}).catch(function(){});
-    Promise.all([p1,p2]).then(function(){
-      form.style.display='none';
-      var t=document.getElementById('rsvp-thanks');t.style.display='block';
-    });
+    var sheetOk=false, mailOk=false, settled=0;
+    function settle(){
+      settled++;
+      if(settled<2) return;
+      if(sheetOk||mailOk){
+        form.style.display='none';
+        var t=document.getElementById('rsvp-thanks');t.style.display='block';
+        t.scrollIntoView({behavior:'smooth',block:'center'});
+      } else {
+        btn.disabled=false;btn.textContent='SEND RSVP';
+        var err=document.getElementById('rsvp-error');
+        if(!err){err=document.createElement('p');err.id='rsvp-error';err.setAttribute('role','alert');err.style.cssText='margin-top:12px;font-weight:700';form.appendChild(err);}
+        err.textContent='That did not go through, so you are not on the list yet. Check your connection and tap SEND RSVP again, or text Chad at 201-282-1356 and he will add you.';
+        err.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    }
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSePrk3hh2636iY-YP95ISKxd6RE8EeSvw6nWnMw9Cby6kyFgw/formResponse',{method:'POST',mode:'no-cors',body:g}).then(function(){sheetOk=true;settle();}).catch(function(){settle();});
+    fetch('https://formsubmit.co/ajax/chadp23@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:name,rsvp:rsvp,email:email,flight:flight,_subject:'51 Cartagena RSVP'})}).then(function(r){mailOk=r.ok;settle();}).catch(function(){settle();});
   });}
 })();
 </script>
